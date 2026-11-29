@@ -8,6 +8,10 @@ VRC Toolbox is a small Windows desktop app that helps you control common VRChat 
 
 It uses VRChat's OSC connection to send chatbox messages and avatar eye-height changes from one simple interface.
 
+## Overview
+
+![VRC Toolbox overview](public/overview.png)
+
 ## What you can do
 
 - **Send chatbox messages** to VRChat using OSC.
