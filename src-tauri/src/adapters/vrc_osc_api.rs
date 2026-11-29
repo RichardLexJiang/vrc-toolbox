@@ -51,7 +51,7 @@ pub fn reset_target(target: &str) -> IResult<()> {
             .map_err(|e| IError::VrcOscClientLock(e.to_string()))
             .map(|mut c| {
                 c.replace_target(target);
-                //todo restart
+                let _ = c.start();
             })
     })
 }

@@ -114,28 +114,6 @@ impl RepeatStatus {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DynamicVariableDescription {
-    pub token: String,
-    pub example_value: String,
-    pub description: String,
-}
-
-impl DynamicVariableDescription {
-    pub fn new(
-        token: impl Into<String>,
-        example_value: impl Into<String>,
-        description: impl Into<String>,
-    ) -> Self {
-        Self {
-            token: token.into(),
-            example_value: example_value.into(),
-            description: description.into(),
-        }
-    }
-}
-
 #[derive(Debug, Clone, Default)]
 pub struct RenderContext {
     totle_tick: usize,

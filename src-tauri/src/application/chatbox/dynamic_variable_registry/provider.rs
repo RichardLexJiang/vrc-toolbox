@@ -1,11 +1,12 @@
-use crate::domain::{chatbox::RenderContext, error::IResult};
+use async_trait::async_trait;
 
+use crate::domain::{
+    chatbox::RenderContext, dynamic_variable::DynnamicVariableMetaData, error::IResult,
+};
+
+#[async_trait]
 pub trait DynamicVariableProvider {
-    fn key(&self) -> String;
+    fn metadata(&self) -> &DynnamicVariableMetaData;
 
-    fn example_value(&self) -> &str;
-
-    fn description(&self) -> String;
-
-    fn evaluate(&self, ctx: &RenderContext) -> IResult<String>;
+    async fn evaluate(&self, ctx: &RenderContext) -> IResult<String>;
 }

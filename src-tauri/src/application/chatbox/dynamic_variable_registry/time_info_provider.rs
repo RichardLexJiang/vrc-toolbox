@@ -1,29 +1,29 @@
+use std::sync::LazyLock;
+
+use async_trait::async_trait;
 use chrono::Local;
 
 use crate::{
     application::chatbox::dynamic_variable_registry::provider::DynamicVariableProvider,
-    domain::{chatbox::RenderContext, error::IResult},
+    domain::{chatbox::RenderContext, dynamic_variable::DynnamicVariableMetaData, error::IResult},
 };
 
 pub struct LocalTimeProvider;
+static LOCAL_TIME_METADATA: LazyLock<DynnamicVariableMetaData> = LazyLock::new(|| {
+    DynnamicVariableMetaData::new(
+        "local_time",
+        "20:56:59",
+        "Current local time in the format you want, example format: ${local_time(\"%Y-%m-%d %H:%M:%S\")}",
+    )
+});
 
+#[async_trait]
 impl DynamicVariableProvider for LocalTimeProvider {
-    fn key(&self) -> String {
-        "local_time".to_string()
+    fn metadata(&self) -> &DynnamicVariableMetaData {
+        &LOCAL_TIME_METADATA
     }
 
-    fn example_value(&self) -> &str {
-        "20:56:59"
-    }
-
-    fn description(&self) -> String {
-        format!(
-            "Current local time in the format you want, example format: ${{{}(\"%Y-%m-%d %H:%M:%S\")}}",
-            self.key()
-        )
-    }
-
-    fn evaluate(&self, ctx: &RenderContext) -> IResult<String> {
+    async fn evaluate(&self, ctx: &RenderContext) -> IResult<String> {
         let format = match ctx
             .arguments()
             .get(0)

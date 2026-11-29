@@ -1,22 +1,23 @@
 use crate::{
     application,
     domain::{
-        chatbox::{
-            ChatboxHistoryDto, ChatboxTemplateDto, DynamicVariableDescription, RenderContext,
-            RepeatStatus,
-        },
+        chatbox::{ChatboxHistoryDto, ChatboxTemplateDto, RenderContext, RepeatStatus},
+        dynamic_variable::DynamicVariableDescription,
         error::CResult,
     },
 };
 
 #[tauri::command]
 pub async fn send_message(_: tauri::AppHandle, message: String, append_his: bool) -> CResult<()> {
-    application::chatbox::message::send_message(message, append_his).map_err(Into::into)
+    application::chatbox::message::send_message(message, append_his)
+        .await
+        .map_err(Into::into)
 }
 
 #[tauri::command]
 pub async fn preview_message(message: String) -> CResult<String> {
     application::chatbox::message::render_message(&message, RenderContext::default())
+        .await
         .map_err(Into::into)
 }
 

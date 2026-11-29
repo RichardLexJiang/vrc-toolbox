@@ -5,6 +5,7 @@ use std::{
 
 use crate::{
     application::chatbox::dynamic_variable_registry::{
+        gpu_info_provider::GpuNameProvider,
         provider::DynamicVariableProvider,
         registry::DynamicVariableRegistry,
         system_info_provider::{
@@ -14,11 +15,13 @@ use crate::{
         time_info_provider::LocalTimeProvider,
     },
     domain::{
-        chatbox::{DynamicVariableDescription, RenderContext},
+        chatbox::RenderContext,
+        dynamic_variable::DynamicVariableDescription,
         error::{IError, IResult},
     },
 };
 
+pub(crate) mod gpu_info_provider;
 pub(crate) mod provider;
 pub(crate) mod registry;
 pub(crate) mod system_info_provider;
@@ -27,11 +30,12 @@ pub(crate) mod time_info_provider;
 static GLOBAL_DYNAMIC_VARIABLE_REGISTRY: OnceLock<Arc<Mutex<DynamicVariableRegistry>>> =
     OnceLock::new();
 
-pub fn provide_value(key: &str, ctx: RenderContext) -> IResult<String> {
-    global_dynamic_variable_registry()
+pub async fn provide_value(key: &str, ctx: RenderContext) -> IResult<String> {
+    let provider = global_dynamic_variable_registry()
         .lock()
         .map_err(lock_error)?
-        .provide_value(key, ctx)
+        .get_provider(key)?;
+    provider.evaluate(&ctx).await
 }
 
 pub fn supported_dynamic_var_list() -> IResult<Vec<DynamicVariableDescription>> {
@@ -48,12 +52,13 @@ pub fn global_dynamic_variable_registry() -> Arc<Mutex<DynamicVariableRegistry>>
 }
 
 fn initial_global_register() -> DynamicVariableRegistry {
-    let list: Vec<Box<dyn DynamicVariableProvider + Send>> = vec![
-        Box::new(CpuPercentUsageProvider),
-        Box::new(MemoryPercentUsageProvider),
-        Box::new(UsedRamMemoryProvider),
-        Box::new(TotalRamMemoryProvider),
-        Box::new(LocalTimeProvider),
+    let list: Vec<Arc<dyn DynamicVariableProvider + Send + Sync>> = vec![
+        Arc::new(CpuPercentUsageProvider),
+        Arc::new(MemoryPercentUsageProvider),
+        Arc::new(UsedRamMemoryProvider),
+        Arc::new(TotalRamMemoryProvider),
+        Arc::new(LocalTimeProvider),
+        Arc::new(GpuNameProvider),
     ];
 
     let mut x = DynamicVariableRegistry::new();

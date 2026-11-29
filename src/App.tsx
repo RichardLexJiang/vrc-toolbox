@@ -440,7 +440,7 @@ function App() {
     <div className="app-shell" data-theme={theme}>
       <aside className="sidebar">
         <button className="brand" onClick={() => setPage("overview")} aria-label="VRC Toolbox home">
-          <span className="brand-mark"><span /><span /><span /></span>
+          <span className="brand-mark"><img src="/seal-of-approval.webp" alt="Richard seal of approval" /></span>
           <span className="brand-copy"><strong>vrc<span>.</span>toolbox</strong><small>YOUR VRCHAT COMPANION</small></span>
         </button>
 
@@ -541,6 +541,17 @@ function Overview({
       <div className="overview-heading">
         <h1 id="overview-heading">Your VRChat tools</h1>
         <p>Choose a tool to get started.</p>
+      </div>
+      <div className="overview-feature">
+        <div className="overview-feature-copy">
+          <span className="overview-feature-kicker">ABOUT VRC TOOLBOX</span>
+          <h2>Your VRChat tools, all in one place.</h2>
+          <p>A Windows desktop companion for sending chatbox messages and adjusting your avatar’s eye height over OSC.</p>
+        </div>
+        <figure className="overview-feature-art">
+          <img src="/friend-artwork.png" alt="A chibi fox character illustrated by Tanaka" />
+          <figcaption>Illustration by Tanaka</figcaption>
+        </figure>
       </div>
       <div className="tool-grid">
         {tools.map((tool) => (
@@ -1191,7 +1202,10 @@ function ComingSoonPage({ onBack }: { onBack: () => void }) {
         description="A considered home for supported VRChat input controls."
       />
       <section className="coming-card">
-        <div className="coming-icon blue-icon"><Icon name="gamepad" size={25} /></div>
+        <figure className="coming-icon coming-art">
+          <img src="/sleepy-otter.webp" alt="Sleepy otter sticker with a goodnight message" />
+          <figcaption>Illustration by HQ</figcaption>
+        </figure>
         <span className="coming-pill"><Icon name="clock" size={14} /> IN THE WORKS</span>
         <h2>This one needs extra care.</h2>
         <p>Input controls need reliable safety and release behavior. We’ll take the time to get that right before adding them.</p>

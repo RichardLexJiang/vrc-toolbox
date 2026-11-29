@@ -1,24 +1,28 @@
+use std::sync::LazyLock;
+
+use async_trait::async_trait;
+
 use crate::{
     adapters::system_info::get_system_info,
     application::chatbox::dynamic_variable_registry::provider::DynamicVariableProvider,
-    domain::{chatbox::RenderContext, error::IResult},
+    domain::{chatbox::RenderContext, dynamic_variable::DynnamicVariableMetaData, error::IResult},
 };
 
 pub struct CpuPercentUsageProvider;
+static CPU_PERCENT_USAGE_METADATA: LazyLock<DynnamicVariableMetaData> = LazyLock::new(|| {
+    DynnamicVariableMetaData::new(
+        "cpu_usage",
+        "42%",
+        "${cpu_usage} Overall system CPU usage as a percentage.",
+    )
+});
+#[async_trait]
 impl DynamicVariableProvider for CpuPercentUsageProvider {
-    fn key(&self) -> String {
-        "cpu_usage".to_string()
+    fn metadata(&self) -> &DynnamicVariableMetaData {
+        &CPU_PERCENT_USAGE_METADATA
     }
 
-    fn example_value(&self) -> &str {
-        "42%"
-    }
-
-    fn description(&self) -> String {
-        format!("{} Overall system CPU usage as a percentage.", self.key())
-    }
-
-    fn evaluate(&self, _: &RenderContext) -> IResult<String> {
+    async fn evaluate(&self, _: &RenderContext) -> IResult<String> {
         get_system_info(|mut s| {
             s.refresh_cpu_usage();
             Ok(s.global_cpu_usage())
@@ -28,20 +32,20 @@ impl DynamicVariableProvider for CpuPercentUsageProvider {
 }
 
 pub struct MemoryPercentUsageProvider;
+static MEMORY_PERCENT_USAGE_METADATA: LazyLock<DynnamicVariableMetaData> = LazyLock::new(|| {
+    DynnamicVariableMetaData::new(
+        "memory_usage",
+        "68%",
+        "Used physical memory as a percentage of total RAM.",
+    )
+});
+#[async_trait]
 impl DynamicVariableProvider for MemoryPercentUsageProvider {
-    fn key(&self) -> String {
-        "memory_usage".to_string()
+    fn metadata(&self) -> &DynnamicVariableMetaData {
+        &MEMORY_PERCENT_USAGE_METADATA
     }
 
-    fn example_value(&self) -> &str {
-        "68%"
-    }
-
-    fn description(&self) -> String {
-        "Used physical memory as a percentage of total RAM.".to_string()
-    }
-
-    fn evaluate(&self, _: &RenderContext) -> IResult<String> {
+    async fn evaluate(&self, _: &RenderContext) -> IResult<String> {
         get_system_info(|mut s| {
             s.refresh_memory();
             Ok((s.used_memory() as f64) / (s.total_memory() as f64))
@@ -51,20 +55,16 @@ impl DynamicVariableProvider for MemoryPercentUsageProvider {
 }
 
 pub struct UsedRamMemoryProvider;
+static USED_RAM_MEMORY_METADATA: LazyLock<DynnamicVariableMetaData> = LazyLock::new(|| {
+    DynnamicVariableMetaData::new("used_ram", "16.5", "Currently used physical memory in GiB.")
+});
+#[async_trait]
 impl DynamicVariableProvider for UsedRamMemoryProvider {
-    fn key(&self) -> String {
-        "used_ram".to_string()
+    fn metadata(&self) -> &DynnamicVariableMetaData {
+        &USED_RAM_MEMORY_METADATA
     }
 
-    fn example_value(&self) -> &str {
-        "16.5"
-    }
-
-    fn description(&self) -> String {
-        "Currently used physical memory in GiB.".to_string()
-    }
-
-    fn evaluate(&self, _: &RenderContext) -> IResult<String> {
+    async fn evaluate(&self, _: &RenderContext) -> IResult<String> {
         get_system_info(|mut s| {
             s.refresh_memory();
             Ok(s.used_memory())
@@ -74,20 +74,16 @@ impl DynamicVariableProvider for UsedRamMemoryProvider {
 }
 
 pub struct TotalRamMemoryProvider;
+static TOTAL_RAM_MEMORY_METADATA: LazyLock<DynnamicVariableMetaData> = LazyLock::new(|| {
+    DynnamicVariableMetaData::new("total_ram", "32.1", "Total physical memory in GiB.")
+});
+#[async_trait]
 impl DynamicVariableProvider for TotalRamMemoryProvider {
-    fn key(&self) -> String {
-        "total_ram".to_string()
+    fn metadata(&self) -> &DynnamicVariableMetaData {
+        &TOTAL_RAM_MEMORY_METADATA
     }
 
-    fn example_value(&self) -> &str {
-        "32.1"
-    }
-
-    fn description(&self) -> String {
-        "Total physical memory in GiB.".to_string()
-    }
-
-    fn evaluate(&self, _: &RenderContext) -> IResult<String> {
+    async fn evaluate(&self, _: &RenderContext) -> IResult<String> {
         get_system_info(|mut s| {
             s.refresh_memory();
             Ok(s.total_memory())

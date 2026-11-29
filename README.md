@@ -120,10 +120,7 @@ The Windows MSI and NSIS installers are generated under `src-tauri/target/releas
 - [Avatar page specification](docs/specifications/avatar-page.md)
 - [Chatbox page specification](docs/specifications/chatbox-page.md)
 
-## App icon
+## Supporters
 
-The source icon is [`public/app-icon.svg`](public/app-icon.svg). After editing it, regenerate the Tauri icons with:
-
-```powershell
-pnpm tauri icon public/app-icon.svg
-```
+- **Tanaka** — artwork featured on the Overview page.
+- **HQ** — sleepy lizard artwork on the Input controls page.

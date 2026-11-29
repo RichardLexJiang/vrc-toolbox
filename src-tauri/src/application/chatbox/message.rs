@@ -1,3 +1,4 @@
+use tauri_plugin_log::log;
 use vrc_osc_api::vrchat::chatbox;
 
 use crate::{
@@ -12,15 +13,15 @@ use crate::{
 const CHATBOX_HISTORY_FILE: &str = "chatbox_history.json";
 const HISTORY_MAX_SIZE: usize = 200;
 
-pub fn send_message(message: String, append_his: bool) -> IResult<()> {
+pub async fn send_message(message: String, append_his: bool) -> IResult<()> {
     if append_his {
         let _ = append_history(ChatboxHistoryDto::new(message.clone()));
     }
-    send_raw_message(render_message(&message, RenderContext::default())?)
+    send_raw_message(render_message(&message, RenderContext::default()).await?)
 }
 
-pub fn render_message(message: &str, ctx: RenderContext) -> IResult<String> {
-    ParsedMessage::new(message)?.render(ctx)
+pub async fn render_message(message: &str, ctx: RenderContext) -> IResult<String> {
+    ParsedMessage::new(message)?.render(ctx).await
 }
 
 pub fn send_raw_message(message: String) -> IResult<()> {
@@ -102,7 +103,7 @@ impl ParsedMessage {
         Ok(Self { parts })
     }
 
-    pub fn render(&self, mut ctx: RenderContext) -> IResult<String> {
+    pub async fn render(&self, mut ctx: RenderContext) -> IResult<String> {
         let mut output = String::new();
         for part in &self.parts {
             match part {
@@ -112,13 +113,14 @@ impl ParsedMessage {
                     key,
                     arguments,
                 } => {
+                    (&mut ctx).arguments_mut().clear();
                     for ele in arguments {
                         (&mut ctx).arguments_mut().push(ele.to_string());
                     }
-                    match dynamic_variable_registry::provide_value(key, ctx.clone()) {
+                    match dynamic_variable_registry::provide_value(key, ctx.clone()).await {
                         Ok(result) => output.push_str(&result),
-                        Err(_) => {
-                            // todo log
+                        Err(e) => {
+                            log::warn!("generate dynamic variable err={e}");
                             output.push_str(source);
                         }
                     };

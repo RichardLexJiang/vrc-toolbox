@@ -82,35 +82,18 @@ button:disabled {
 }
 
 .brand-mark {
-  position: relative;
-  width: 37px;
-  height: 37px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 12px;
-  background: linear-gradient(145deg, #9b81e4, #694eaf);
-  box-shadow: 0 5px 16px rgba(100, 72, 163, 0.32);
-  transform: rotate(-4deg);
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
 }
 
-.brand-mark span {
-  width: 4px;
-  height: 13px;
-  border-radius: 5px;
-  background: #fff;
-}
-
-.brand-mark span:nth-child(2) {
-  height: 19px;
-  opacity: 0.85;
-}
-
-.brand-mark span:nth-child(3) {
-  height: 9px;
-  opacity: 0.7;
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-copy {
@@ -2102,6 +2085,36 @@ p {
   border-radius: 13px;
 }
 
+.coming-icon.coming-art {
+  width: 104px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 12px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.coming-icon.coming-art img {
+  width: 100%;
+  height: 92px;
+  display: block;
+  object-fit: contain;
+}
+
+.coming-art figcaption {
+  color: #77737d;
+  font-size: 9px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.app-shell[data-theme="dark"] .coming-art figcaption {
+  color: #a7a3b0;
+}
+
 .coming-pill {
   position: absolute;
   top: 31px;
@@ -2583,7 +2596,7 @@ p {
   .brand-mark {
     width: 32px;
     height: 32px;
-    border-radius: 10px;
+    border-radius: 50%;
   }
 
   .sidebar-section-label,
@@ -3412,4 +3425,151 @@ p {
 
 .app-shell[data-theme="dark"] .privacy-tag {
   border-color: #45404e;
+}
+
+.overview-feature {
+  position: relative;
+  min-height: 246px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 34px;
+  margin-bottom: 28px;
+  overflow: hidden;
+  border: 1px solid #eee8dc;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #fff 0%, #fffdf8 56%, #f7f0e2 100%);
+}
+
+.overview-feature-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 470px;
+}
+
+.overview-feature-kicker {
+  color: #a47c4c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.overview-feature-copy h2 {
+  max-width: 410px;
+  margin: 10px 0 8px;
+  color: #332f37;
+  font-family: "Manrope", "DM Sans", sans-serif;
+  font-size: clamp(20px, 2.4vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+.overview-feature-copy p {
+  max-width: 360px;
+  margin: 0;
+  color: #77737d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.overview-feature-art {
+  width: 140px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 5px 7px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(111, 92, 63, 0.1);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(90, 72, 43, 0.1);
+}
+
+.overview-feature-art img {
+  width: 100%;
+  height: 180px;
+  flex: 0 0 auto;
+  display: block;
+  object-fit: contain;
+}
+
+.overview-feature-art figcaption {
+  color: #77737d;
+  font-size: 9px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.app-shell[data-theme="dark"] .overview-feature {
+  border-color: #403a35;
+  background: linear-gradient(110deg, #242229 0%, #29262b 56%, #342e27 100%);
+}
+
+.app-shell[data-theme="dark"] .overview-feature-kicker {
+  color: #d3b88f;
+}
+
+.app-shell[data-theme="dark"] .overview-feature-copy h2 {
+  color: #e8e5ee;
+}
+
+.app-shell[data-theme="dark"] .overview-feature-copy p {
+  color: #b1acb6;
+}
+
+.app-shell[data-theme="dark"] .overview-feature-art {
+  border-color: #51493f;
+}
+
+@media (max-width: 760px) {
+  .overview-feature {
+    min-height: 208px;
+    gap: 16px;
+    padding: 16px;
+    margin-bottom: 22px;
+  }
+
+  .overview-feature-art {
+    width: 116px;
+  }
+
+  .overview-feature-art img {
+    height: 145px;
+  }
+
+  .overview-feature-copy p {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .overview-feature {
+    min-height: 176px;
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .overview-feature-art {
+    width: 88px;
+  }
+
+  .overview-feature-art img {
+    height: 110px;
+  }
+
+  .overview-feature-copy h2 {
+    font-size: 18px;
+  }
+
+  .overview-feature-copy p {
+    font-size: 10px;
+  }
+
+  .overview-feature-art figcaption {
+    font-size: 8px;
+  }
 }

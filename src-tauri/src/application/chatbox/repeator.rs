@@ -3,7 +3,6 @@ use std::{
         Arc, Mutex, OnceLock,
         mpsc::{self, Receiver},
     },
-    thread,
     time::Duration,
 };
 
@@ -59,30 +58,25 @@ pub fn start_repeating(app: AppHandle, mut messages: Vec<String>) -> IResult<Rep
     let _ = state.replace_active(Some(task_info.clone()));
     drop(state);
 
-    if let Err(error) = thread::Builder::new()
-        .name("chatbox-repeat".to_string())
-        .spawn({
-            let task_info = task_info.clone();
-            move || repeat_worker(app, task_info, stop_receiver)
-        })
-    {
-        let _ = clear_repeat_task(task_id);
-        return Err(IError::Chatbox(format!(
-            "could not start repeat worker: {error}"
-        )));
-    } else {
-        Ok(RepeatStatus::actived(task_info.messages().to_vec()))
-    }
+    tokio::spawn(repeat_worker(app, task_info.clone(), stop_receiver));
+
+    Ok(RepeatStatus::actived(task_info.messages().to_vec()))
 }
 
-fn repeat_worker(app: AppHandle, task_info: Arc<RepeatTaskInfo>, stop_receiver: Receiver<()>) {
+async fn repeat_worker(
+    app: AppHandle,
+    task_info: Arc<RepeatTaskInfo>,
+    stop_receiver: Receiver<()>,
+) {
     let mut count = 0u64;
     let len = task_info.messages().len() as u64;
     loop {
         if let Err(error) = send_message(
             task_info.messages()[(count / 4 % len) as usize].clone(),
             false,
-        ) {
+        )
+        .await
+        {
             if clear_repeat_task(task_info.id()) {
                 let _ = app.emit(
                     REPEAT_STATUS_EVENT,
