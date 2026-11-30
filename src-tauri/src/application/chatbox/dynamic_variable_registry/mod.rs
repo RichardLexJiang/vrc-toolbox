@@ -5,6 +5,7 @@ use std::{
 
 use crate::{
     application::chatbox::dynamic_variable_registry::{
+        dot_anime_provider::DotAnimeProvider,
         gpu_info_provider::GpuNameProvider,
         provider::DynamicVariableProvider,
         registry::DynamicVariableRegistry,
@@ -21,6 +22,7 @@ use crate::{
     },
 };
 
+pub(crate) mod dot_anime_provider;
 pub(crate) mod gpu_info_provider;
 pub(crate) mod provider;
 pub(crate) mod registry;
@@ -59,6 +61,7 @@ fn initial_global_register() -> DynamicVariableRegistry {
         Arc::new(TotalRamMemoryProvider),
         Arc::new(LocalTimeProvider),
         Arc::new(GpuNameProvider),
+        Arc::new(DotAnimeProvider),
     ];
 
     let mut x = DynamicVariableRegistry::new();

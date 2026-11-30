@@ -18,7 +18,7 @@ Provide a focused place to compose and preview a VRChat chatbox message, send it
 
 - Limit source messages to 200 characters and display the current count. This limit applies before dynamic variables are rendered; rendered/send behavior remains unchanged.
 - List the supported dynamic variables with their usage descriptions and total count.
-- Allow inserting a variable token into the editor by dragging it from the list or activating its insert control.
+- Display and insert variable tokens in `${key}` form by dragging them from the list or activating their insert control; the backend's variable list supplies bare keys.
 - Render the live preview with the `preview_message` command so dynamic values match the message that will be sent.
 - Support the following dynamic variables:
   - `${cpu_usage}`: overall CPU usage as a percentage.

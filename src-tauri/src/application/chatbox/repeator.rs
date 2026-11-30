@@ -9,9 +9,9 @@ use std::{
 use tauri::{AppHandle, Emitter};
 
 use crate::{
-    application::chatbox::message::send_message,
+    application::chatbox::message::{render_message, send_raw_message},
     domain::{
-        chatbox::{RepeatController, RepeatStatus, RepeatTaskInfo},
+        chatbox::{RenderContext, RepeatController, RepeatStatus, RepeatTaskInfo},
         error::{IError, IResult},
     },
 };
@@ -71,11 +71,12 @@ async fn repeat_worker(
     let mut count = 0u64;
     let len = task_info.messages().len() as u64;
     loop {
-        if let Err(error) = send_message(
-            task_info.messages()[(count / 4 % len) as usize].clone(),
-            false,
-        )
-        .await
+        let mut ctx = RenderContext::default();
+        *ctx.template_tick_mut() = (count % 5) as usize;
+        *ctx.is_repeating_mut() = true;
+        if let Err(error) = render_message(&task_info.messages()[(count / 5 % len) as usize], ctx)
+            .await
+            .and_then(|msg| send_raw_message(msg))
         {
             if clear_repeat_task(task_info.id()) {
                 let _ = app.emit(

@@ -736,28 +736,31 @@ function ChatboxPage({
           <div className="history-empty">No dynamic variables are available.</div>
         ) : (
           <div className="dynamic-variable-list">
-            {dynamicVariables.map((variable) => (
-              <article className="dynamic-variable-item" key={variable.token}>
-                <div className="dynamic-variable-item-heading">
-                  <button
-                    className="dynamic-variable-token"
-                    type="button"
-                    draggable={!isSending}
-                    onClick={() => insertTextAtCursor(variable.token)}
-                    onDragStart={(event) => {
-                      event.dataTransfer.setData("text/plain", variable.token);
-                      event.dataTransfer.effectAllowed = "copy";
-                    }}
-                    disabled={isSending}
-                    title={`Insert ${variable.token}`}
-                  >
-                    {variable.token}
-                  </button>
-                  <span>e.g. <code>{variable.exampleValue}</code></span>
-                </div>
-                <p>{variable.description}</p>
-              </article>
-            ))}
+            {dynamicVariables.map((variable) => {
+              const token = "${" + variable.token + "}";
+              return (
+                <article className="dynamic-variable-item" key={variable.token}>
+                  <div className="dynamic-variable-item-heading">
+                    <button
+                      className="dynamic-variable-token"
+                      type="button"
+                      draggable={!isSending}
+                      onClick={() => insertTextAtCursor(token)}
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData("text/plain", token);
+                        event.dataTransfer.effectAllowed = "copy";
+                      }}
+                      disabled={isSending}
+                      title={`Insert ${token}`}
+                    >
+                      {token}
+                    </button>
+                    <span>e.g. <code>{variable.exampleValue}</code></span>
+                  </div>
+                  <p>{variable.description}</p>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
