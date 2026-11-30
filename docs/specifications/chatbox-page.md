@@ -29,7 +29,7 @@ Provide a focused place to compose and preview a VRChat chatbox message, send it
 - Keep Enter available for adding a newline.
 - Pressing **Shift+Enter** submits the same form as the Send message button.
 - Do not trigger the shortcut while an input method editor is composing text.
-- An emoji picker offers categorized choices; selecting one inserts it at the current cursor or replaces selected text.
+- An emoji picker offers categorized choices across smileys, hands, people, hearts, celebration, animals, nature, food, travel, objects, and symbols; its Flags category contains non-country flag symbols only. Selecting an emoji inserts it at the current cursor or replaces selected text.
 - Emojis can be combined with text and sent using either the send button or **Shift+Enter**.
 - Emoji and dynamic-variable insertion respect the 200-character source limit.
 - Disable editing and history selection while a message is being sent.
