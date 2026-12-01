@@ -45,10 +45,12 @@ Provide a focused place to compose and preview a VRChat chatbox message, send it
 
 ## Template repeating behavior
 
+- Include bundled, read-only built-in templates alongside user-saved templates.
+- Allow using and selecting built-in templates for repeating, but do not allow editing or deleting them.
 - Allow editing the name and message content of a saved template.
 - Limit template names to 40 characters and template content to 200 characters.
-- Allow selecting multiple saved templates for a repeating sequence.
-- Repeat selected templates in their saved-list order, with no user-configurable interval.
+- Allow selecting multiple templates for a repeating sequence.
+- Repeat selected templates in their displayed order, with no user-configurable interval.
 - Show the messages in the active sequence and provide a stop action while repeating.
 
 ## Accessibility

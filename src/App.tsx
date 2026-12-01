@@ -12,12 +12,19 @@ type ChatboxHistoryItem = {
   sendTime: number;
 };
 type ChatboxTemplate = { name: string; content: string };
+type BuiltinChatboxTemplate = { id: string; name: string; content: string };
+type ChatboxTemplateItem =
+  | { id: string; name: string; content: string; source: "builtin" }
+  | { id: string; name: string; content: string; source: "saved"; savedIndex: number };
 type DynamicVariableDescription = {
   token: string;
   exampleValue: string;
   description: string;
 };
 const CHATBOX_SOURCE_MAX_LENGTH = 200;
+const BUILT_IN_CHATBOX_TEMPLATES = [
+  { id: "builtin:system-status", name: "System status", content: "${dot}\n${local_time(\"%H:%M:%S\")}💻CPU: ${cpu_usage}\n💽RAM:${used_ram}/${total_ram} GB=${memory_usage}\nGPU:${gpu_name}" },
+] satisfies BuiltinChatboxTemplate[];
 type ChatboxRepeatStatus = {
   active: boolean;
   messages: string[] | null;
@@ -120,6 +127,21 @@ function getChatboxHistory() {
 
 function getChatboxTemplates() {
   return invoke<ChatboxTemplate[]>("get_template_list");
+}
+
+function getChatboxTemplateItems(savedTemplates: ChatboxTemplate[]): ChatboxTemplateItem[] {
+  return [
+    ...BUILT_IN_CHATBOX_TEMPLATES.map((template) => ({
+      ...template,
+      source: "builtin" as const,
+    })),
+    ...savedTemplates.map((template, savedIndex) => ({
+      ...template,
+      id: `saved:${savedIndex}`,
+      source: "saved" as const,
+      savedIndex,
+    })),
+  ];
 }
 
 function errorMessage(error: unknown) {
@@ -642,6 +664,7 @@ function ChatboxPage({
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const activeEmojiCategory = emojiCategories.find((category) => category.label === emojiCategory) ?? emojiCategories[0];
+  const templateItems = getChatboxTemplateItems(templates);
 
   useEffect(() => {
     if (!message) {
@@ -689,7 +712,7 @@ function ChatboxPage({
 
   const selectedRepeatMessages = [...selectedRepeatIndices]
     .sort((left, right) => left - right)
-    .map((index) => templates[index]?.content)
+    .map((index) => templateItems[index]?.content)
     .filter((content): content is string => content !== undefined);
 
   function insertTextAtCursor(text: string) {
@@ -908,7 +931,7 @@ function ChatboxPage({
                 <button type="button" className="repeat-stop-button" onClick={onStopRepeat}>Stop</button>
               </div>
             )}
-            {listTab === "templates" && isDesktop && !templatesError && !isTemplatesLoading && templates.length > 0 && (
+            {listTab === "templates" && isDesktop && templateItems.length > 0 && (
               <div className="repeat-selection-toolbar">
                 <span>{selectedRepeatMessages.length} selected <small>· Repeats in order</small></span>
                 <button
@@ -923,82 +946,89 @@ function ChatboxPage({
             {listTab === "templates" ? (
               !isDesktop ? (
                 <div className="history-empty">Templates are available in the desktop app.</div>
-              ) : templatesError ? (
-                <div className="history-empty history-error" role="status">{templatesError}</div>
-              ) : isTemplatesLoading ? (
-                <div className="history-empty" role="status">Loading templates…</div>
-              ) : templates.length === 0 ? (
-                <div className="history-empty"><span className="history-empty-icon"><Icon name="message" size={18} /></span><strong>No templates yet</strong><span>Save a draft to reuse or repeat it later.</span></div>
               ) : (
-                <div className="history-list" aria-label="Chatbox templates">
-                  {templates.map((template, index) => (
-                    <div className={`template-item ${selectedRepeatIndices.has(index) ? "selected" : ""}`} key={`${template.content}-${index}`}>
-                      <div className="template-item-heading">
-                        <input
-                          type="checkbox"
-                          checked={selectedRepeatIndices.has(index)}
-                          onChange={(event) => {
-                            const isSelected = event.currentTarget.checked;
-                            setSelectedRepeatIndices((current) => {
-                              const updated = new Set(current);
-                              if (isSelected) updated.add(index);
-                              else updated.delete(index);
-                              return updated;
-                            });
-                          }}
-                          disabled={repeatStatus.active || isTemplateSaving}
-                          aria-label={`Include ${template.name || template.content.slice(0, 40)} in repeating messages`}
-                        />
-                        <strong className="template-name">{template.name || template.content.slice(0, 40)}</strong>
-                      </div>
-                      <span className="history-item-content">{template.content}</span>
-                      <div className="template-item-actions">
-                        <button type="button" onClick={() => setMessage(template.content.slice(0, CHATBOX_SOURCE_MAX_LENGTH))} disabled={isSending || isTemplateSaving}>Use</button>
-                        <button type="button" onClick={() => {
-                          if (editIndex === index) {
-                            setEditIndex(null);
-                            return;
-                          }
-                          setEditIndex(index);
-                          setEditNameDraft(template.name || template.content.slice(0, 40));
-                          setEditContentDraft(template.content);
-                        }} disabled={isTemplateSaving || repeatStatus.active}>Edit</button>
-                        <button type="button" className="template-delete" onClick={() => onDeleteTemplate(index)} disabled={isTemplateSaving}>Delete</button>
-                      </div>
-                      {editIndex === index && (
-                        <form className="template-edit-form" onSubmit={async (event) => {
-                          event.preventDefault();
-                          if (await onUpdateTemplate(index, editNameDraft, editContentDraft)) {
-                            setEditIndex(null);
-                          }
-                        }}>
-                          <label htmlFor={`template-edit-name-${index}`}>TEMPLATE NAME</label>
-                          <input
-                            id={`template-edit-name-${index}`}
-                            maxLength={40}
-                            value={editNameDraft}
-                            onChange={(event) => setEditNameDraft(event.currentTarget.value)}
-                            autoFocus
-                          />
-                          <label htmlFor={`template-edit-content-${index}`}>MESSAGE <span>{editContentDraft.length} / {CHATBOX_SOURCE_MAX_LENGTH}</span></label>
-                          <textarea
-                            id={`template-edit-content-${index}`}
-                            maxLength={CHATBOX_SOURCE_MAX_LENGTH}
-                            value={editContentDraft}
-                            onChange={(event) => setEditContentDraft(event.currentTarget.value.slice(0, CHATBOX_SOURCE_MAX_LENGTH))}
-                            rows={3}
-                          />
-                          <div className="template-edit-actions">
-                            <button type="button" onClick={() => setEditIndex(null)} disabled={isTemplateSaving}>Cancel</button>
-                            <button type="submit" disabled={!editNameDraft.trim() || !editContentDraft.trim() || editContentDraft.length > CHATBOX_SOURCE_MAX_LENGTH || isTemplateSaving}>
-                              {isTemplateSaving ? "Saving…" : "Save changes"}
-                            </button>
+                <>
+                  {templatesError && <div className="history-empty history-error" role="status">{templatesError}</div>}
+                  {isTemplatesLoading && <div className="history-empty" role="status">Loading saved templates…</div>}
+                  {templateItems.length === 0 ? (
+                    <div className="history-empty"><span className="history-empty-icon"><Icon name="message" size={18} /></span><strong>No templates yet</strong><span>Save a draft to reuse or repeat it later.</span></div>
+                  ) : (
+                    <div className="history-list" aria-label="Chatbox templates">
+                      {templateItems.map((template, index) => (
+                        <div className={`template-item ${selectedRepeatIndices.has(index) ? "selected" : ""}`} key={template.id}>
+                          <div className="template-item-heading">
+                            <input
+                              type="checkbox"
+                              checked={selectedRepeatIndices.has(index)}
+                              onChange={(event) => {
+                                const isSelected = event.currentTarget.checked;
+                                setSelectedRepeatIndices((current) => {
+                                  const updated = new Set(current);
+                                  if (isSelected) updated.add(index);
+                                  else updated.delete(index);
+                                  return updated;
+                                });
+                              }}
+                              disabled={repeatStatus.active || isTemplateSaving}
+                              aria-label={`Include ${template.name || template.content.slice(0, 40)} in repeating messages`}
+                            />
+                            <strong className="template-name">{template.name || template.content.slice(0, 40)}</strong>
+                            {template.source === "builtin" && <span className="template-source">Built-in</span>}
                           </div>
-                        </form>
-                      )}
+                          <span className="history-item-content">{template.content}</span>
+                          <div className="template-item-actions">
+                            <button type="button" onClick={() => setMessage(template.content.slice(0, CHATBOX_SOURCE_MAX_LENGTH))} disabled={isSending || isTemplateSaving}>Use</button>
+                            {template.source === "saved" && (
+                              <>
+                                <button type="button" onClick={() => {
+                                  if (editIndex === index) {
+                                    setEditIndex(null);
+                                    return;
+                                  }
+                                  setEditIndex(index);
+                                  setEditNameDraft(template.name || template.content.slice(0, 40));
+                                  setEditContentDraft(template.content);
+                                }} disabled={isTemplateSaving || repeatStatus.active}>Edit</button>
+                                <button type="button" className="template-delete" onClick={() => onDeleteTemplate(template.savedIndex)} disabled={isTemplateSaving}>Delete</button>
+                              </>
+                            )}
+                          </div>
+                          {template.source === "saved" && editIndex === index && (
+                            <form className="template-edit-form" onSubmit={async (event) => {
+                              event.preventDefault();
+                              if (await onUpdateTemplate(template.savedIndex, editNameDraft, editContentDraft)) {
+                                setEditIndex(null);
+                              }
+                            }}>
+                              <label htmlFor={`template-edit-name-${index}`}>TEMPLATE NAME</label>
+                              <input
+                                id={`template-edit-name-${index}`}
+                                maxLength={40}
+                                value={editNameDraft}
+                                onChange={(event) => setEditNameDraft(event.currentTarget.value)}
+                                autoFocus
+                              />
+                              <label htmlFor={`template-edit-content-${index}`}>MESSAGE <span>{editContentDraft.length} / {CHATBOX_SOURCE_MAX_LENGTH}</span></label>
+                              <textarea
+                                id={`template-edit-content-${index}`}
+                                maxLength={CHATBOX_SOURCE_MAX_LENGTH}
+                                value={editContentDraft}
+                                onChange={(event) => setEditContentDraft(event.currentTarget.value.slice(0, CHATBOX_SOURCE_MAX_LENGTH))}
+                                rows={3}
+                              />
+                              <div className="template-edit-actions">
+                                <button type="button" onClick={() => setEditIndex(null)} disabled={isTemplateSaving}>Cancel</button>
+                                <button type="submit" disabled={!editNameDraft.trim() || !editContentDraft.trim() || editContentDraft.length > CHATBOX_SOURCE_MAX_LENGTH || isTemplateSaving}>
+                                  {isTemplateSaving ? "Saving…" : "Save changes"}
+                                </button>
+                              </div>
+                            </form>
+                          )}
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  )}
+                </>
               )
             ) : !isDesktop ? (
               <div className="history-empty">History is available in the desktop app.</div>
